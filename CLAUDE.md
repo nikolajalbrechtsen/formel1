@@ -23,6 +23,7 @@ server/            Node (ESM), only dependency: ws
   replay.js        plays a recording (--replay file --speed n)
   jolpica.js       schedule + standings (api.jolpi.ca), cached
   circuits.js      track outlines (api.multiviewer.app), cached in DATA_DIR/circuits
+  assets.js        versioned asset URLs: index.html loads /v/<commit>/css|js (Cloudflare forces a 4 h browser TTL on .js/.css)
 public/            vanilla JS ES modules, no build step
   js/merge.js      SHARED by server and browser (merge, applyMessage, list, parseUtc)
   js/app.js        boot, render loop, routing (#/live, #/hold, #/strategi, #/beskeder, #/kalender, #/stilling), notifications, radio
@@ -50,7 +51,7 @@ Container paths: app `/opt/formel1` (root-owned git checkout), data `/var/lib/fo
 
 ## Working on it
 
-- `npm install`, `npm start` (live), `npm run dev:offline` (bundled snapshot), `/?demo=1` (simulated race), `npm test` (node:test, 15 tests).
+- `npm install`, `npm start` (live), `npm run dev:offline` (bundled snapshot), `/?demo=1` (simulated race), `npm test` (node:test, 18 tests).
 - Visual check without installing browsers: `playwright-core` in the session scratchpad with `chromium.launch({ channel: 'msedge' })` (Edge is installed), then screenshot and Read the PNG. Do not add Playwright to the repo.
 - No Python on the dev machine; use Node or bash for scripting.
 - After changing UI strings, add the key to **both** `da` and `en` in `i18n.js`.
