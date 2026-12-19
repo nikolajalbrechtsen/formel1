@@ -40,6 +40,9 @@ CL=$'\033[m'
 msg_info() { printf ' %s…%s %s\n' "$YW" "$CL" "$1"; }
 msg_ok() { printf ' %s✔%s %s\n' "$GN" "$CL" "$1"; }
 msg_error() { printf ' %s✖%s %s\n' "$RD" "$CL" "$1" >&2; }
+# pct exec carries the host LANG into the container, where that locale is not
+# generated yet; C.UTF-8 always exists, so perl/apt stay quiet.
+ct_exec() { pct exec "$CTID" -- env LANG=C.UTF-8 LC_ALL=C.UTF-8 "$@"; }
 die() {
   msg_error "$1"
   exit 1
@@ -170,20 +173,20 @@ msg_ok "LXC $CTID oprettet"
 msg_info "Starter container"
 pct start "$CTID"
 for i in $(seq 1 45); do
-  if pct exec "$CTID" -- sh -c 'getent hosts deb.debian.org >/dev/null 2>&1'; then break; fi
+  if ct_exec sh -c 'getent hosts deb.debian.org >/dev/null 2>&1'; then break; fi
   if [[ $i -eq 45 ]]; then die "Containeren fik ikke netværk. Tjek bro ($BRIDGE) og IP-indstillinger."; fi
   sleep 2
 done
 msg_ok "Container kører og har netværk"
 
 msg_info "Installerer curl i containeren"
-pct exec "$CTID" -- bash -c "export DEBIAN_FRONTEND=noninteractive; apt-get update -qq >/dev/null && apt-get install -y -qq curl ca-certificates >/dev/null"
+ct_exec bash -c "export DEBIAN_FRONTEND=noninteractive; apt-get update -qq >/dev/null && apt-get install -y -qq curl ca-certificates >/dev/null"
 
 msg_info "Installerer $APP (det tager et par minutter)"
-pct exec "$CTID" -- env REPO="$REPO" BRANCH="$BRANCH" APP_PORT="$APP_PORT" \
+ct_exec env REPO="$REPO" BRANCH="$BRANCH" APP_PORT="$APP_PORT" HOST_LANG="${LANG:-}" \
   bash -c "curl -fsSL '${RAW}/proxmox/install/formel1-install.sh' -o /tmp/formel1-install.sh && bash /tmp/formel1-install.sh"
 
-IP=$(pct exec "$CTID" -- sh -c "hostname -I | awk '{print \$1}'" || true)
+IP=$(ct_exec sh -c "hostname -I | awk '{print \$1}'" || true)
 echo
 msg_ok "${GN}${APP} er installeret!${CL}"
 echo

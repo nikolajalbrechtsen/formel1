@@ -50,7 +50,7 @@ main() {
   git reset --hard --quiet "origin/$branch"
   new_lock=$(git rev-parse HEAD:package-lock.json 2>/dev/null || true)
   if [[ "$old_lock" != "$new_lock" || ! -d node_modules ]]; then
-    npm ci --omit=dev --no-audit --no-fund --loglevel=error
+    npm ci --omit=dev --no-audit --no-fund --no-update-notifier --loglevel=error
   fi
   chmod +x scripts/update.sh
 

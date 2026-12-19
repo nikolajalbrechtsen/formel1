@@ -21,6 +21,7 @@ trap 'printf "   %s✖%s Fejl på linje %s: %s\n" "$RD" "$CL" "$LINENO" "$BASH_C
 
 [[ $EUID -eq 0 ]] || { echo "Kør som root" >&2; exit 1; }
 export DEBIAN_FRONTEND=noninteractive
+export LANG=C.UTF-8 LC_ALL=C.UTF-8
 
 msg_info "Opdaterer systemet"
 apt-get update -qq
@@ -28,7 +29,16 @@ apt-get -y -qq -o Dpkg::Options::="--force-confold" dist-upgrade >/dev/null
 msg_ok "System opdateret"
 
 msg_info "Installerer afhængigheder"
-apt-get install -y -qq curl ca-certificates git gnupg >/dev/null
+apt-get install -y -qq curl ca-certificates git gnupg locales >/dev/null
+# Later `pct exec`/`pct enter` from the host carry its LANG (e.g. en_US.UTF-8)
+# into the container; generate that locale so perl/apt do not warn.
+HOST_LANG="${HOST_LANG:-}"
+if [[ "$HOST_LANG" =~ ^[A-Za-z]+_[A-Za-z]+\.[A-Za-z0-9-]+$ ]] \
+  && grep -q "^${HOST_LANG} " /usr/share/i18n/SUPPORTED 2>/dev/null; then
+  sed -i "s/^# *\(${HOST_LANG} \)/\1/" /etc/locale.gen
+  grep -q "^${HOST_LANG} " /etc/locale.gen || grep "^${HOST_LANG} " /usr/share/i18n/SUPPORTED >>/etc/locale.gen
+  locale-gen >/dev/null 2>&1 || true
+fi
 msg_ok "Afhængigheder installeret"
 
 node_ok=0
@@ -53,7 +63,7 @@ else
   git clone --quiet --branch "$BRANCH" "https://github.com/${REPO}.git" "$APP_DIR"
 fi
 cd "$APP_DIR"
-npm ci --omit=dev --no-audit --no-fund --loglevel=error >/dev/null
+npm ci --omit=dev --no-audit --no-fund --no-update-notifier --loglevel=error >/dev/null
 chmod +x "$APP_DIR/scripts/update.sh"
 msg_ok "App installeret i $APP_DIR ($(git rev-parse --short HEAD))"
 
