@@ -1,0 +1,20 @@
+[Unit]
+Description=Formel 1 Live
+Documentation=https://github.com/nikolajalbrechtsen/formel1
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=formel1
+Group=formel1
+WorkingDirectory=/opt/formel1
+Environment=NODE_ENV=production
+EnvironmentFile=-/etc/formel1.env
+ExecStart=/usr/bin/node server/index.js
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

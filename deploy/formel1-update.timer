@@ -1,0 +1,11 @@
+[Unit]
+Description=Tjek for opdateringer af Formel 1 Live hver halve time
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=30min
+RandomizedDelaySec=3min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

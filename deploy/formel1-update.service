@@ -1,0 +1,8 @@
+[Unit]
+Description=Formel 1 Live - opdatering fra GitHub
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/formel1/scripts/update.sh auto

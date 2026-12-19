@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Formel 1 Live</title>
+  <meta name="description" content="Live Formel 1 second screen: live timing, dit hold, strategi, race control og team radio.">
+  <meta name="theme-color" content="#0b0d12">
+  <meta name="color-scheme" content="dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <link rel="stylesheet" href="/css/app.css">
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/live" aria-label="Formel 1 Live">
+      <img src="/icons/icon.svg" alt="" width="30" height="30">
+      <span class="brand-text">Formel 1 <b>Live</b></span>
+    </a>
+    <div class="session">
+      <div class="session-title" id="sessionTitle">–</div>
+      <div class="session-sub"><span id="sessionName"></span> <span id="phase" class="phase"></span></div>
+    </div>
+    <div class="status-cluster">
+      <div id="trackStatus" class="flag" hidden></div>
+      <div id="lapClock" class="lapclock"></div>
+      <div id="weather" class="weather"></div>
+    </div>
+    <div class="actions">
+      <button id="delayBtn" class="chip" type="button"></button>
+      <a id="watchBtn" class="btn-watch" target="_blank" rel="noopener noreferrer" href="#"></a>
+      <button id="teamBtn" class="team-chip" type="button"></button>
+      <button id="settingsBtn" class="icon-btn" type="button"></button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs"></nav>
+  <div id="banner" class="banner" hidden></div>
+
+  <main id="main">
+    <section class="view view-live" data-view="live">
+      <div class="live-grid">
+        <div class="card tower-card">
+          <div class="card-head">
+            <h2 id="towerTitle"></h2>
+            <div class="card-tools" id="towerTools"></div>
+          </div>
+          <div id="tower" class="tower"></div>
+        </div>
+        <aside class="live-side">
+          <div class="card map-card">
+            <div class="card-head"><h2 data-i18n="map.title"></h2><span class="card-note" id="mapNote"></span></div>
+            <div id="trackmap" class="trackmap"></div>
+          </div>
+          <div class="card" id="liveMine"></div>
+          <div class="card">
+            <div class="card-head"><h2 data-i18n="rc.title"></h2><a class="card-link" href="#/beskeder" data-i18n="common.seeAll"></a></div>
+            <div id="liveRc" class="rc-list"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2 data-i18n="radio.title"></h2><a class="card-link" href="#/beskeder" data-i18n="common.seeAll"></a></div>
+            <div id="liveRadio" class="radio-list"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="view" data-view="hold" hidden><div id="myteam"></div></section>
+    <section class="view" data-view="strategi" hidden><div id="strategy"></div></section>
+    <section class="view" data-view="beskeder" hidden>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-head"><h2 data-i18n="rc.title"></h2><div class="seg" id="rcFilter"></div></div>
+          <div id="allRc" class="rc-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2 data-i18n="radio.title"></h2><div class="seg" id="radioFilter"></div></div>
+          <div id="allRadio" class="radio-list"></div>
+        </div>
+      </div>
+    </section>
+    <section class="view" data-view="kalender" hidden><div id="schedule"></div></section>
+    <section class="view" data-view="stilling" hidden><div id="standings"></div></section>
+
+    <footer class="footer" id="footer"></footer>
+  </main>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <div id="delayPop" class="popover" hidden></div>
+  <audio id="radioAudio" preload="none"></audio>
+
+  <dialog id="teamDialog" class="dialog"></dialog>
+  <dialog id="settingsDialog" class="dialog dialog-wide"></dialog>
+  <dialog id="driverDialog" class="dialog dialog-wide"></dialog>
+</body>
+</html>

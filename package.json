@@ -1,0 +1,22 @@
+{
+  "name": "formel1-live",
+  "version": "1.0.0",
+  "description": "Live Formel 1 second screen: live timing, holdfokus, strategi, race control og team radio. Kører som Proxmox LXC.",
+  "type": "module",
+  "main": "server/index.js",
+  "private": true,
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "dev:offline": "node --watch server/index.js --offline",
+    "test": "node --test \"test/*.test.js\"",
+    "icons": "node scripts/make-icons.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "ws": "^8.18.3"
+  }
+}
