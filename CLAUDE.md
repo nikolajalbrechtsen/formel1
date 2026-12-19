@@ -60,5 +60,6 @@ Container paths: app `/opt/formel1` (root-owned git checkout), data `/var/lib/fo
 ## Status / next steps
 
 - Built and visually tested locally on 2026-12-19 (live snapshot, demo, desktop and mobile).
-- **Not yet tested:** the Proxmox scripts on a real host, and a real live session (the 2027 season starts around March). On the first live weekend, check the logs (`journalctl -u formel1`) and that a recording appears in `/var/lib/formel1/recordings` – it can be replayed locally for debugging.
+- 2026-12-19: the Proxmox script ran successfully on the owner's host (Debian 13 template, PVE 9). The only noise was perl locale warnings, because `pct exec` passes the host LANG into the container; fixed by `ct_exec` (C.UTF-8) and by generating the host locale in the installer.
+- **Not yet tested:** a real live session (the 2027 season starts around March). On the first live weekend, check the logs (`journalctl -u formel1`) and that a recording appears in `/var/lib/formel1/recordings` – it can be replayed locally for debugging.
 - Domain: reverse proxy and DNS for formel1.nikolajalbrechtsen.com are set up by the owner (README has Nginx Proxy Manager, Cloudflare Tunnel and Caddy steps).
