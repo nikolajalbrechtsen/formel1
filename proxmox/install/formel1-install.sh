@@ -96,7 +96,8 @@ EOF
 fi
 chmod 0644 "$ENV_FILE"
 install -m 0644 deploy/formel1.service deploy/formel1-update.service deploy/formel1-update.timer /etc/systemd/system/
-ln -sf "$APP_DIR/scripts/update.sh" /usr/local/bin/update
+# `pct exec` runs with PATH=/sbin:/bin:/usr/sbin:/usr/bin, so the command lives in /usr/bin.
+ln -sf "$APP_DIR/scripts/update.sh" /usr/bin/update
 systemctl daemon-reload
 systemctl enable --now formel1.service >/dev/null 2>&1
 systemctl enable --now formel1-update.timer >/dev/null 2>&1

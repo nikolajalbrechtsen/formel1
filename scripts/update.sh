@@ -24,6 +24,9 @@ main() {
     return 1
   fi
   cd "$app_dir"
+  # `pct exec` runs with PATH=/sbin:/bin:/usr/sbin:/usr/bin; early installs
+  # only linked /usr/local/bin/update, so `pct exec <id> -- update` failed.
+  if [[ ! -e /usr/bin/update ]]; then ln -s "$app_dir/scripts/update.sh" /usr/bin/update; fi
 
   local branch
   branch=$(git rev-parse --abbrev-ref HEAD)
