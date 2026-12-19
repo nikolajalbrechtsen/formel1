@@ -78,10 +78,13 @@ Appen er en almindelig webserver på port 3000 og bruger WebSocket på `/ws`. S�
 3. Slå **Websockets Support** og **Block Common Exploits** til.
 4. Under *SSL*: *Request a new certificate* (Let's Encrypt), *Force SSL*, *HTTP/2*.
 
-**Cloudflare Tunnel**
-1. *Zero Trust → Networks → Tunnels* → vælg din tunnel → *Public Hostname → Add*.
-2. Subdomæne `formel1`, domæne `nikolajalbrechtsen.com`, service `http://<container-ip>:3000`.
-3. WebSocket virker automatisk gennem Cloudflare.
+**Cloudflare Tunnel** (domænet skal ligge på Cloudflare)
+1. Cloudflare-dashboardet → *Networking → Tunnels* → *Create Tunnel* → *Cloudflared*, giv den et navn.
+2. Vælg *Debian* og *64-bit*, og kør installationskommandoerne i containeren (`pct enter <CTID>`). Containeren kører som root uden `sudo`, så kør `apt-get install -y sudo` først, eller fjern `sudo` fra kommandoerne.
+3. Tunnelen → *Routes* → *Add route* → *Published application*: subdomæne `formel1`, domæne `nikolajalbrechtsen.com`, Service URL `http://127.0.0.1:3000`.
+4. WebSocket virker automatisk gennem Cloudflare. Sæt ikke Cloudflare Access foran, hvis appen skal være åben for alle.
+
+Kører `cloudflared` allerede et andet sted på dit netværk, så tilføj bare ruten i den eksisterende tunnel med `http://<container-ip>:3000`, og giv containeren en fast IP.
 
 **Caddy**
 ```
