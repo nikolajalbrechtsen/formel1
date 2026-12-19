@@ -12,6 +12,7 @@ import { Simulator } from './simulator.js';
 import { Recorder } from './recorder.js';
 import { getSchedule, getStandings, sessionWindowActive } from './jolpica.js';
 import { getCircuit } from './circuits.js';
+import { splitVersion, versionHtml, cacheControl } from './assets.js';
 
 const PUBLIC = path.join(ROOT, 'public');
 const startedAt = Date.now();
@@ -96,6 +97,9 @@ const MIME = {
 };
 const COMPRESSIBLE = new Set(['.html', '.js', '.mjs', '.css', '.json', '.webmanifest', '.svg', '.txt']);
 const gzCache = new Map();
+const INDEX_FILE = path.join(PUBLIC, 'index.html');
+// The commit changes with every deploy; without git (dev copies) use the start time.
+const ASSET_VERSION = config.commit || Date.now().toString(36);
 
 const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
@@ -126,9 +130,10 @@ function sendJson(res, status, body, maxAge = 0) {
 }
 
 function serveStatic(req, res, pathname) {
+  const { rel: unversioned, version } = splitVersion(pathname);
   let rel;
   try {
-    rel = decodeURIComponent(pathname);
+    rel = decodeURIComponent(unversioned);
   } catch {
     res.writeHead(400).end();
     return;
@@ -145,26 +150,33 @@ function serveStatic(req, res, pathname) {
       return;
     }
     const ext = path.extname(file).toLowerCase();
-    const etag = `W/"${stat.size.toString(16)}-${Math.floor(stat.mtimeMs).toString(16)}"`;
+    const isIndex = file === INDEX_FILE;
+    const etag = `W/"${stat.size.toString(16)}-${Math.floor(stat.mtimeMs).toString(16)}${isIndex ? `-${ASSET_VERSION}` : ''}"`;
     const headers = {
       ...SECURITY_HEADERS,
       'Content-Type': MIME[ext] || 'application/octet-stream',
-      'Cache-Control': ext === '.png' ? 'public, max-age=86400' : 'no-cache',
+      'Cache-Control': cacheControl(ext, version, ASSET_VERSION),
       ETag: etag,
+      ...(COMPRESSIBLE.has(ext) ? { Vary: 'Accept-Encoding' } : {}),
     };
     if (req.headers['if-none-match'] === etag) {
       res.writeHead(304, headers).end();
       return;
     }
-    const wantsGzip = /\bgzip\b/.test(req.headers['accept-encoding'] || '');
-    if (wantsGzip && COMPRESSIBLE.has(ext)) {
-      const cached = gzCache.get(file);
+    const wantsGzip = COMPRESSIBLE.has(ext) && /\bgzip\b/.test(req.headers['accept-encoding'] || '');
+    // index.html is always built in memory (versioned asset URLs); other
+    // files only when gzipped.
+    if (wantsGzip || isIndex) {
+      const key = `${file}|${wantsGzip ? 'gz' : 'raw'}`;
+      const cached = gzCache.get(key);
       let body = cached && cached.etag === etag ? cached.body : null;
       if (!body) {
-        body = zlib.gzipSync(fs.readFileSync(file));
-        gzCache.set(file, { etag, body });
+        let raw = fs.readFileSync(file);
+        if (isIndex) raw = Buffer.from(versionHtml(raw.toString('utf8'), ASSET_VERSION));
+        body = wantsGzip ? zlib.gzipSync(raw) : raw;
+        gzCache.set(key, { etag, body });
       }
-      res.writeHead(200, { ...headers, 'Content-Encoding': 'gzip', Vary: 'Accept-Encoding', 'Content-Length': body.length });
+      res.writeHead(200, { ...headers, ...(wantsGzip ? { 'Content-Encoding': 'gzip' } : {}), 'Content-Length': body.length });
       res.end(req.method === 'HEAD' ? undefined : body);
       return;
     }
