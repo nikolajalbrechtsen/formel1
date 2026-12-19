@@ -23,6 +23,13 @@ main() {
     echo "Kør som root." >&2
     return 1
   fi
+  # One update at a time: the timer and a manual `update` can start together,
+  # and then both fetch, run npm ci and restart the service.
+  exec 9>/run/formel1-update.lock
+  if ! flock -w 300 9; then
+    echo "En anden opdatering kører stadig – prøv igen om lidt." >&2
+    return 1
+  fi
   cd "$app_dir"
   # `pct exec` runs with PATH=/sbin:/bin:/usr/sbin:/usr/bin; early installs
   # only linked /usr/local/bin/update, so `pct exec <id> -- update` failed.
