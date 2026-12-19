@@ -175,7 +175,7 @@ export function renderDriverDialog(dlg, ctx) {
   if (dlg._html !== html) body.innerHTML = dlg._html = html;
   const nums = new Set([r.num]);
   renderRaceControl(dlg.querySelector('.dd-rc'), ctx, { filter: 'mine', nums, limit: 20 });
-  renderRadio(dlg.querySelector('.dd-radio'), ctx, { filter: 'mine', nums, limit: 20 });
+  renderRadio(dlg.querySelector('.dd-radio'), ctx, { nums, limit: 20 });
 }
 
 export function toggleDelayPop(pop, anchor, ctx, onChange) {

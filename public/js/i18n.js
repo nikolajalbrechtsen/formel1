@@ -115,6 +115,9 @@ const DICT = {
     'radio.title': 'Team radio',
     'radio.none': 'Ingen team radio endnu',
     'radio.noneMine': 'Ingen team radio fra dine kørere endnu',
+    'radio.noneTeam': 'Ingen team radio fra {team} endnu',
+    'radio.teams': 'Vælg hold',
+    'radio.clips': '{n} klip',
     'radio.play': 'Afspil',
     'radio.playError': 'Klippet kunne ikke afspilles',
 
@@ -329,6 +332,9 @@ const DICT = {
     'radio.title': 'Team radio',
     'radio.none': 'No team radio yet',
     'radio.noneMine': 'No team radio from your drivers yet',
+    'radio.noneTeam': 'No team radio from {team} yet',
+    'radio.teams': 'Choose team',
+    'radio.clips': '{n} clips',
     'radio.play': 'Play',
     'radio.playError': 'The clip could not be played',
 

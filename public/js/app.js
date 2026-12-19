@@ -17,7 +17,7 @@ import { esc, fmtClock, hexToRgb, parseGap } from './format.js';
 import { icons } from './icons.js';
 import { renderTower } from './views/tower.js';
 import { TrackMap } from './views/trackmap.js';
-import { renderRaceControl, renderRadio, radioUrl } from './views/messages.js';
+import { renderRaceControl, renderRadio, renderRadioNav, radioTeam, radioUrl } from './views/messages.js';
 import { renderMyTeam, renderMineSummary } from './views/myteam.js';
 import { renderStrategy } from './views/strategy.js';
 import { renderSchedule, tickCountdowns, nextSession, buildIcs } from './views/schedule.js';
@@ -63,7 +63,7 @@ const app = {
   history: { intervals: new Map(), pits: new Map() },
   playing: '',
   rcFilter: 'all',
-  radioFilter: 'all',
+  radioTeam: null, // null = follow the user's team
   view: 'live',
 };
 
@@ -282,6 +282,7 @@ function buildCtx() {
     lang: lang(),
     demo: DEMO,
     playing: app.playing,
+    radioTeam: app.radioTeam,
     actions,
   };
 }
@@ -445,10 +446,6 @@ function renderFilters() {
     ['mine', 'filter.mine'],
     ['flags', 'filter.flags'],
   ]);
-  mk('#radioFilter', app.radioFilter, [
-    ['all', 'filter.all'],
-    ['mine', 'filter.mine'],
-  ]);
 }
 
 function renderFooter() {
@@ -479,7 +476,8 @@ function render() {
       renderTower($('#tower'), ctx);
       renderMineSummary($('#liveMine'), ctx);
       renderRaceControl($('#liveRc'), ctx, { limit: 8 });
-      renderRadio($('#liveRadio'), ctx, { limit: 6 });
+      renderRadioNav($('#liveRadioNav'), ctx, { compact: true });
+      renderRadio($('#liveRadio'), ctx, { limit: 6, team: radioTeam(ctx) });
       break;
     case 'hold':
       renderMyTeam($('#myteam'), ctx);
@@ -490,7 +488,8 @@ function render() {
     case 'beskeder':
       renderFilters();
       renderRaceControl($('#allRc'), ctx, { filter: app.rcFilter });
-      renderRadio($('#allRadio'), ctx, { filter: app.radioFilter });
+      renderRadioNav($('#radioNav'), ctx);
+      renderRadio($('#allRadio'), ctx, { team: radioTeam(ctx) });
       break;
     case 'kalender':
       renderSchedule($('#schedule'), ctx);
@@ -621,10 +620,15 @@ document.addEventListener('click', (e) => {
     setPrefs({ gapMode: gap.dataset.gap });
     return;
   }
+  const radioBtn = e.target.closest('[data-radio-team]');
+  if (radioBtn) {
+    app.radioTeam = radioBtn.dataset.radioTeam;
+    render();
+    return;
+  }
   const filter = e.target.closest('[data-filter]');
   if (filter) {
-    if (filter.parentElement.id === 'rcFilter') app.rcFilter = filter.dataset.filter;
-    else app.radioFilter = filter.dataset.filter;
+    app.rcFilter = filter.dataset.filter;
     render();
     return;
   }
@@ -643,6 +647,8 @@ document.addEventListener('keydown', (e) => {
 });
 
 onPrefs((p, patch) => {
+  // A new favourite team: the radio lists follow it again.
+  if ('team' in patch) app.radioTeam = null;
   if ('lang' in patch) {
     setLang(p.lang);
     applyStaticText();

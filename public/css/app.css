@@ -228,6 +228,22 @@ main { max-width: 1680px; margin: 0 auto; padding: 12px; }
 .rc-body { min-width: 0; }
 .rc-meta { color: var(--muted); font-size: 11.5px; }
 .rc-msg { font-size: 13px; word-break: break-word; }
+/* Team nav above the radio lists */
+.team-nav { display: flex; flex-wrap: wrap; gap: 6px; padding: 9px 14px; border-bottom: 1px solid var(--line); }
+.team-nav button {
+  display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--panel-2); color: var(--muted); cursor: pointer;
+  font-size: 12.5px; font-weight: 600; white-space: nowrap;
+}
+.team-nav button:hover { background: var(--panel-3); color: var(--text); }
+.team-nav button.on { color: #fff; border-color: var(--tc, var(--team)); background: color-mix(in srgb, var(--tc, var(--team)) 24%, var(--panel-2)); }
+.team-nav button.zero:not(.on) { opacity: 0.5; }
+.team-nav .team-dot { margin: 0; width: 9px; height: 9px; background: var(--tc); }
+.team-nav svg { color: var(--yellow); }
+.team-nav b { min-width: 18px; padding: 0 5px; border-radius: 6px; background: var(--panel-3); color: var(--muted); font-size: 11px; font-weight: 700; text-align: center; }
+.team-nav button.on b { background: rgba(255, 255, 255, 0.14); color: #fff; }
+.team-nav.compact { gap: 5px; padding: 8px 12px; }
+.team-nav.compact button { height: 26px; padding: 0 8px; gap: 5px; font-size: 11.5px; letter-spacing: 0.03em; }
 .radio-item { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-bottom: 1px solid rgba(36, 42, 55, 0.6); }
 .radio-item.mine { background: rgba(var(--team-rgb), 0.12); }
 .play { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel-2); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
@@ -464,6 +480,9 @@ input[type='range'] { accent-color: var(--team); }
   .btn-watch, .chip, .team-chip { padding: 0 10px; }
   .status-cluster { gap: 8px; }
   .live-side { grid-template-columns: 1fr; }
+  .team-nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .team-nav::-webkit-scrollbar { display: none; }
+  .team-nav button { flex-shrink: 0; }
   .gap-toggle { display: inline-flex; }
   .cols-race .tr, .cols-timed .tr { grid-template-columns: 32px minmax(0, 1fr) 82px 58px; padding-right: 6px; }
   .tower .c-last, .tower .c-pits, .tower .cols-timed .c-best { display: none; }
